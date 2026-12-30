@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Two Trees · One Love · Christmas Wish</title>
+    <!-- Beautiful romantic fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 30%, #0a2f1f, #03120b);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+            color: #f0e6d2;
+            padding: 0 16px;
+        }
+
+        /* canvas for snow + hearts + stars */
+        #magicCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* main container */
+        .love-wrapper {
+            position: relative;
+            z-index: 20;
+            max-width: 1100px;
+            width: 100%;
+            text-align: center;
+            padding: 20px 10px;
+            backdrop-filter: blur(1px);
+            border-radius: 60px;
+            animation: gentleGlow 4s infinite alternate;
+        }
+
+        /* glowing title */
+        .romantic-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(3rem, 10vw, 5.2rem);
+            color: #ffe9b0;
+            text-shadow: 0 0 15px #ff4d6d, 0 0 30px #c41e3a, 0 0 45px #ffb347;
+            letter-spacing: 4px;
+            margin-bottom: 0.2em;
+            line-height: 1.2;
+            animation: titlePulse 3s ease-in-out infinite;
+        }
+
+        .sub-love {
+            font-size: 1.2rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: #f5d9b0;
+            text-shadow: 0 0 10px #c41e3a;
+            margin-bottom: 20px;
+            font-weight: 300;
+            word-spacing: 6px;
+        }
+
+        /* two trees container */
+        .trees-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: clamp(30px, 8vw, 100px);
+            margin: 30px 0 30px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        /* each tree wrapper */
+        .tree-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            filter: drop-shadow(0 0 20px rgba(255, 100, 100, 0.6));
+        }
+
+        .tree-wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        /* tree base + lights (css tree) */
+        .tree {
+            position: relative;
+            width: 200px;
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        /* trunk */
+        .trunk {
+            width: 22px;
+            height: 40px;
+            background: linear-gradient(135deg, #6b4c3b, #4a2e1e);
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 0 12px #b87333;
+            position: relative;
+            z-index: 3;
+        }
+
+        /* branches – 3 layers */
+        .branch {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            margin-top: -8px;
+        }
+
+        .layer {
+            width: 100%;
+            height: 60px;
+            background: radial-gradient(ellipse at center, #1e4d2b, #0f3b1a);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            margin-bottom: -22px;
+            border-radius: 50% 50% 0 0;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.5), inset 0 0 20px #a3d8a0;
+            position: relative;
+        }
+
+        /* individual layer tweaks */
+        .layer-top {
+            width: 100px;
+            height: 65px;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            background: radial-gradient(ellipse at 40% 20%, #2b6e3b, #0f3b1a);
+            margin-bottom: -28px;
+        }
+
+        .layer-mid {
+            width: 145px;
+            height: 70px;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            background: radial-gradient(ellipse at 30% 20%, #247a3a, #0a2f15);
+            margin-bottom: -30px;
+        }
+
+        .layer-bottom {
+            width: 190px;
+            height: 80px;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            background: radial-gradient(ellipse at 40% 20%, #1c6b2d, #082010);
+        }
+
+        /* tiny baubles / lights */
+        .bauble {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffd966, #ffb347);
+            box-shadow: 0 0 18px #ff8c00, 0 0 30px #ff4d4d;
+            z-index: 10;
+            animation: twinkle 1.8s infinite alternate;
+        }
+
+        /* star topper */
+        .star-top {
+            position: absolute;
+            top: -10px;
+            font-size: 2.6rem;
+            line-height: 1;
+            filter: drop-shadow(0 0 18px gold) drop-shadow(0 0 35px #ff3366);
+            z-index: 20;
+            animation: starGlow 2s infinite alternate;
+        }
+
+        /* heart connection */
+        .heart-connection {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0 10px;
+            font-size: 2rem;
+            color: #ff8a9f;
+            text-shadow: 0 0 20px red, 0 0 40px #ff3366;
+            animation: heartbeat 1.8s infinite;
+            letter-spacing: 12px;
+        }
+
+        /* interactive love message */
+        .love-message {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.4rem;
+            color: #ffe6b0;
+            text-shadow: 0 0 12px #c41e3a, 0 0 30px #ffb347;
+            min-height: 4.5rem;
+            transition: all 0.4s ease;
+            margin: 10px 0 5px;
+        }
+
+        .click-hint {
+            font-size: 1rem;
+            color: #e0c9a5;
+            letter-spacing: 2px;
+            opacity: 0.8;
+            border-top: 1px solid rgba(255, 215, 150, 0.4);
+            display: inline-block;
+            padding-top: 12px;
+            margin-top: 8px;
+            font-weight: 300;
+            transition: opacity 0.3s;
+        }
+
+        /* keyframes */
+        @keyframes twinkle {
+            0% { opacity: 0.5; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1.3); }
+        }
+
+        @keyframes starGlow {
+            0% { text-shadow: 0 0 10px gold, 0 0 20px #ff3366; transform: rotate(0deg) scale(1); }
+            100% { text-shadow: 0 0 30px #ffaa00, 0 0 60px #ff4d6d; transform: rotate(5deg) scale(1.1); }
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); text-shadow: 0 0 10px red, 0 0 20px #ff3366; }
+            30% { transform: scale(1.2); text-shadow: 0 0 30px red, 0 0 50px #ff3366; }
+            60% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes gentleGlow {
+            0% { box-shadow: 0 0 30px rgba(255, 80, 80, 0.3); }
+            100% { box-shadow: 0 0 70px rgba(255, 180, 100, 0.6); }
+        }
+
+        @keyframes titlePulse {
+            0% { text-shadow: 0 0 15px #ff4d6d, 0 0 30px #c41e3a, 0 0 45px #ffb347; }
+            100% { text-shadow: 0 0 25px #ff8c8c, 0 0 50px #c41e3a, 0 0 70px #ffaa33; }
+        }
+
+        /* responsive */
+        @media (max-width: 700px) {
+            .tree { width: 150px; height: 230px; }
+            .layer-top { width: 80px; height: 55px; }
+            .layer-mid { width: 120px; height: 60px; }
+            .layer-bottom { width: 160px; height: 70px; }
+            .trunk { width: 18px; height: 30px; }
+            .star-top { font-size: 2rem; top: -5px; }
+            .heart-connection { font-size: 1.5rem; }
+            .love-message { font-size: 1.8rem; }
+        }
+
+        @media (max-width: 480px) {
+            .trees-container { gap: 15px; }
+            .tree { width: 120px; height: 190px; }
+            .layer-top { width: 65px; height: 45px; }
+            .layer-mid { width: 95px; height: 50px; }
+            .layer-bottom { width: 130px; height: 58px; }
+            .romantic-title { font-size: 2.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- falling snow + hearts + stars canvas -->
+    <canvas id="magicCanvas"></canvas>
+
+    <div class="love-wrapper">
+        <h1 class="romantic-title">Under the Mistletoe</h1>
+        <div class="sub-love">✦ two trees · one heart ✦</div>
+
+        <!-- two trees section -->
+        <div class="trees-container" id="treesContainer">
+            <!-- left tree (love tree) -->
+            <div class="tree-wrapper" id="treeLeft">
+                <div class="tree">
+                    <div class="star-top">🌟</div>
+                    <!-- branches with lights (baubles added via JS to keep clean) -->
+                    <div class="branch">
+                        <div class="layer layer-top"></div>
+                        <div class="layer layer-mid"></div>
+                        <div class="layer layer-bottom"></div>
+                    </div>
+                    <div class="trunk"></div>
+                </div>
+            </div>
+
+            <!-- right tree (heart tree) -->
+            <div class="tree-wrapper" id="treeRight">
+                <div class="tree">
+                    <div class="star-top">🌟</div>
+                    <div class="branch">
+                        <div class="layer layer-top"></div>
+                        <div class="layer layer-mid"></div>
+                        <div class="layer layer-bottom"></div>
+                    </div>
+                    <div class="trunk"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- heart connection / love message -->
+        <div class="heart-connection" id="heartConnection">❤️ ❤️ ❤️</div>
+        <div class="love-message" id="loveMessage">You + Me = Forever</div>
+        <div class="click-hint" id="clickHint">✨ click on a tree to send a love wish ✨</div>
+    </div>
+
+    <script>
+        (function() {
+            // ----- CANVAS MAGIC: snow, hearts, stars -----
+            const canvas = document.getElementById('magicCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+
+            function initCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+                // create initial particles
+                createParticles();
+            }
+
+            function createParticles() {
+                particles = [];
+                const count = Math.floor((width * height) / 10000) + 40; // density
+                for (let i = 0; i < count; i++) {
+                    const type = Math.random();
+                    let particle = {
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        size: Math.random() * 4 + 1.5,
+                        speedY: Math.random() * 0.5 + 0.2,
+                        speedX: (Math.random() - 0.5) * 0.3,
+                        opacity: Math.random() * 0.6 + 0.3,
+                        type: type < 0.6 ? 'snow' : (type < 0.85 ? 'heart' : 'star'),
+                        rotation: Math.random() * Math.PI * 2,
+                        rotSpeed: (Math.random() - 0.5) * 0.01,
+                        // color for hearts
+                        color: type < 0.6 ? '#ffffff' : (type < 0.85 ? `hsl(${Math.random() * 20 + 340}, 80%, 70%)` : `hsl(${Math.random() * 40 + 40}, 100%, 70%)`)
+                    };
+                    particles.push(particle);
+                }
+            }
+
+            function drawParticles() {
+                ctx.clearRect(0, 0, width, height);
+
+                for (let p of particles) {
+                    // update positions
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotSpeed;
+
+                    // reset when off screen
+                    if (p.y > height + 20) {
+                        p.y = -20;
+                        p.x = Math.random() * width;
+                    }
+                    if (p.x < -20) p.x = width + 20;
+                    if (p.x > width + 20) p.x = -20;
+
+                    // draw based on type
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.globalAlpha = p.opacity;
+
+                    if (p.type === 'snow') {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.size * 0.7, 0, Math.PI * 2);
+                        ctx.fillStyle = '#f0f8ff';
+                        ctx.shadowColor = '#b0e0ff';
+                        ctx.shadowBlur = 12;
+                        ctx.fill();
+                    } else if (p.type === 'heart') {
+                        // draw heart
+                        ctx.shadowColor = '#ff3366';
+                        ctx.shadowBlur = 15;
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        const s = p.size * 1.2;
+                        ctx.moveTo(0, s * 0.3);
+                        ctx.bezierCurveTo(-s * 0.6, -s * 0.3, -s * 0.9, s * 0.5, 0, s * 1.1);
+                        ctx.bezierCurveTo(s * 0.9, s * 0.5, s * 0.6, -s * 0.3, 0, s * 0.3);
+                        ctx.fill();
+                    } else {
+                        // draw star (tiny)
+                        ctx.shadowColor = '#ffd966';
+                        ctx.shadowBlur = 15;
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        for (let i = 0; i < 5; i++) {
+                            let angle = (i * 72 - 36) * Math.PI / 180;
+                            let x1 = Math.cos(angle) * p.size * 1.2;
+                            let y1 = Math.sin(angle) * p.size * 1.2;
+                            if (i === 0) ctx.moveTo(x1, y1);
+                            else ctx.lineTo(x1, y1);
+                            let angle2 = (i * 72) * Math.PI / 180;
+                            let x2 = Math.cos(angle2) * p.size * 0.5;
+                            let y2 = Math.sin(angle2) * p.size * 0.5;
+                            ctx.lineTo(x2, y2);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+                requestAnimationFrame(drawParticles);
+            }
+
+            // add baubles / fairy lights to trees (static decoration)
+            function decorateTree(treeElement, isLeft = true) {
+                // remove existing baubles if any
+                const oldBaubles = treeElement.querySelectorAll('.bauble');
+                oldBaubles.forEach(b => b.remove());
+
+                const positions = [
+                    { top: '18%', left: '30%' }, { top: '12%', left: '60%' }, { top: '28%', left: '20%' },
+                    { top: '35%', left: '75%' }, { top: '45%', left: '15%' }, { top: '50%', left: '80%' },
+                    { top: '58%', left: '35%' }, { top: '60%', left: '65%' }, { top: '72%', left: '25%' },
+                    { top: '75%', left: '70%' }, { top: '82%', left: '45%' }, { top: '80%', left: '55%' },
+                    { top: '22%', left: '45%' }, { top: '42%', left: '50%' }, { top: '68%', left: '40%' }
+                ];
+
+                // colors alternating
+                const colors = isLeft ? 
+                    ['#ffb3b3', '#ffd966', '#b3e0ff', '#ffb3b3', '#ffd966', '#c2f0c2'] : 
+                    ['#ffc2c2', '#ffe066', '#a6d8ff', '#ffc2c2', '#ffe066', '#b3f0b3'];
+
+                positions.forEach((pos, idx) => {
+                    const bauble = document.createElement('div');
+                    bauble.className = 'bauble';
+                    bauble.style.top = pos.top;
+                    bauble.style.left = pos.left;
+                    bauble.style.background = `radial-gradient(circle, ${colors[idx % colors.length]}, ${colors[(idx+1) % colors.length]})`;
+                    bauble.style.boxShadow = `0 0 18px ${colors[idx % colors.length]}, 0 0 30px #ff4d4d`;
+                    bauble.style.width = (idx % 3 === 0) ? '16px' : '12px';
+                    bauble.style.height = (idx % 3 === 0) ? '16px' : '12px';
+                    bauble.style.animationDelay = `${idx * 0.15}s`;
+                    // append to tree (not wrapper to keep z-index)
+                    treeElement.querySelector('.tree').appendChild(bauble);
+                });
+            }
+
+            // initial decoration
+            const leftTree = document.querySelector('#treeLeft .tree');
+            const rightTree = document.querySelector('#treeRight .tree');
+            decorateTree(leftTree, true);
+            decorateTree(rightTree, false);
+
+            // interactive love messages
+            const loveMessageEl = document.getElementById('loveMessage');
+            const messages = [
+                "You + Me = Forever",
+                "My heart beats for you",
+                "Under the stars, with you",
+                "Two trees, one love",
+                "Every moment is magic",
+                "You are my Christmas wish",
+                "Love you to the moon",
+                "Wrapped in your warmth",
+                "Forever & always",
+                "My greatest gift is you"
+            ];
+
+            let messageIndex = 0;
+
+            // click on tree left
+            document.getElementById('treeLeft').addEventListener('click', function(e) {
+                e.stopPropagation();
+                messageIndex = (messageIndex + 1) % messages.length;
+                loveMessageEl.textContent = messages[messageIndex];
+                // tiny animation
+                loveMessageEl.style.transform = 'scale(1.1)';
+                setTimeout(() => loveMessageEl.style.transform = 'scale(1)', 200);
+                // also change heart color briefly
+                document.getElementById('heartConnection').style.color = '#ff4d6d';
+                setTimeout(() => document.getElementById('heartConnection').style.color = '#ff8a9f', 300);
+            });
+
+            // click on tree right
+            document.getElementById('treeRight').addEventListener('click', function(e) {
+                e.stopPropagation();
+                messageIndex = (messageIndex + 2) % messages.length;
+                loveMessageEl.textContent = messages[messageIndex];
+                loveMessageEl.style.transform = 'scale(1.1)';
+                setTimeout(() => loveMessageEl.style.transform = 'scale(1)', 200);
+                document.getElementById('heartConnection').style.color = '#ffb3b3';
+                setTimeout(() => document.getElementById('heartConnection').style.color = '#ff8a9f', 300);
+            });
+
+            // click hint fade
+            const clickHint = document.getElementById('clickHint');
+            setTimeout(() => {
+                clickHint.style.opacity = '0.5';
+            }, 4000);
+
+            // resize handling
+            window.addEventListener('resize', () => {
+                initCanvas();
+            });
+
+            // start canvas
+            initCanvas();
+            drawParticles();
+
+            // add extra love: hearts around trees via CSS? already have heart-connection
+        })();
+    </script>
+</body>
+</html>
